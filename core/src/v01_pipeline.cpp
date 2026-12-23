@@ -7,6 +7,7 @@
 #include "nexus/presentation/dxgi_output_window.hpp"
 #include "nexus/window_discovery/win32_window_enumerator.hpp"
 
+#include <winrt/Windows.Foundation.h>
 #include <winrt/base.h>
 
 #include <chrono>

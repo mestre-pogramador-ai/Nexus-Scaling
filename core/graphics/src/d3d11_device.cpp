@@ -1,5 +1,6 @@
 #include "nexus/graphics/d3d11_device.hpp"
 
+#include <d3d11_4.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
 
 #include <array>
