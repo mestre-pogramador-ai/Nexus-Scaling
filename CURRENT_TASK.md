@@ -1,55 +1,47 @@
 # CURRENT_TASK — Tarefa ativa
 
-- **Estado:** Em andamento (base C++20/CMake e módulos Windows implementados; pendente compilação MSVC e validação em Windows real).
+- **Estado:** Em andamento (compilação Linux + Windows MSVC `/W4 /WX` e CTest aprovados em CI; pendente validação manual em hardware Windows real).
 - **Milestone:** V0.1 — Fundação gráfica.
 - **Objetivo:** Provar o caminho mínimo de captura e apresentação de uma janela compatível usando WGC + Direct3D 11 + DXGI Flip Model.
 
 ## Escopo realizado
 
-- Criada estrutura inicial do repositório e `CMakeLists.txt` (C++20, `nexus_core_common`, `nexus_core_win32`, `nexus_v01_capture`, `nexus_core_tests`) + `.gitignore`.
-- Implementados módulos portáveis do Core:
-  - `core/common/`: `Result<T>`, `ErrorCode`, `Logger` thread-safe com timestamp e arquivo opcional, `CliOptions` com parser e validação.
-  - `core/diagnostics/`: `PipelineMetrics` (contadores de frames recebidos, apresentados, descartados, inválidos, recreações de pool, resizes e FPS).
-  - `core/capture/`: `frame_policy` (validação de dimensões, política de `Recreate`, cálculo de viewport preservando proporção).
-  - `core/window_discovery/`: `window_filter` (filtragem de elegibilidade, exclusão de auto-captura, busca por título).
-- Implementados módulos nativos Windows (revisados por inspeção de código):
-  - `core/graphics/`: `D3D11Device` (D3D11 hardware + `BGRA_SUPPORT` + `ID3D11Multithread` + interop WinRT + detecção de device lost), `BlitRenderer` e shader HLSL `passthrough.hlsl` (triângulo fullscreen na GPU com fallback GPU-to-GPU `CopySubresourceRegion`).
-  - `core/window_discovery/`: `win32_window_enumerator` (`EnumWindows`, `DWMWA_CLOAKED`, `QueryFullProcessImageNameW`, validação de janela alvo e bloqueio da janela de saída).
-  - `core/capture/`: `WgcCaptureSession` (`CreateFreeThreaded`, `CreateForWindow` e `GraphicsCapturePicker`, descarte de frames atrasados para priorizar o frame mais recente, `Recreate` em mudança de `ContentSize`, evento Win32 sem busy-wait).
-  - `core/presentation/`: `DxgiOutputWindow` (DXGI Flip Model `FLIP_DISCARD`, `WDA_EXCLUDEFROMCAPTURE`, `MsgWaitForMultipleObjects` sem busy-wait, `ResizeBuffers` em `WM_SIZE`, `Present` com detecção de device lost).
-  - `apps/v01_capture/main.cpp` e `core/src/v01_pipeline.cpp`.
-- Adicionados 12 testes unitários em `tests/` cobrindo o Core portável.
+- Estrutura inicial do repositório, `.gitignore`, `CMakeLists.txt` e `.github/workflows/ci.yml`.
+- Núcleo portável `nexus_core_common` (`Result<T>`, `Logger`, `CliOptions`, `PipelineMetrics`, `frame_policy`, `window_filter`) com 12/12 testes unitários passando em Linux (GCC/Clang) e Windows (MSVC).
+- Módulos nativos Windows `nexus_core_win32` + `nexus_v01_capture.exe`:
+  - `D3D11Device`, `BlitRenderer` + `passthrough.hlsl`, `win32_window_enumerator`, `WgcCaptureSession`, `DxgiOutputWindow`, `v01_pipeline`.
+  - Compilação completa validada no CI `windows-latest` (MSVC `14.52.37025`, Windows SDK `10.0.26100.0`, `/W4 /WX`, 0 warnings).
 
 ## Escopo restante
 
-- Compilar `nexus_core_win32` e `nexus_v01_capture` em ambiente Windows 10/11 x64 com MSVC e Windows SDK.
-- Executar os testes manuais e de captura da V0.1 em hardware Windows real (conforme `docs/evidence/V0.1/README.md`).
-- Registrar hardware, driver, build do Windows, logs e eventuais limitações reais em `docs/evidence/V0.1/`.
+- Executar o protótipo `nexus_v01_capture.exe` em máquina Windows 10/11 x64 real com GPU/monitor.
+- Validar o checklist manual completo em `docs/evidence/V0.1/README.md` (captura WGC, apresentação DXGI Flip Model, resize, minimização, fechamento do alvo, exclusão anti-loop).
+- Registrar hardware, driver, build do Windows e logs reais em `docs/evidence/V0.1/` para concluir o aceite da V0.1.
 
 ## Arquivos alterados
 
-- `.gitignore`, `CMakeLists.txt`
-- `core/common/`, `core/diagnostics/`, `core/capture/`, `core/window_discovery/`, `core/graphics/`, `core/presentation/`, `core/include/`, `core/src/`
+- `.gitignore`, `.github/workflows/ci.yml`, `CMakeLists.txt`
+- `core/` (`common`, `diagnostics`, `capture`, `window_discovery`, `graphics`, `presentation`, `include`, `src`)
 - `apps/v01_capture/main.cpp`
-- `tests/` (`test_harness.hpp`, `test_main.cpp`, `test_cli_options.cpp`, `test_frame_policy.cpp`, `test_window_filter.cpp`, `test_metrics.cpp`, `test_logger.cpp`)
+- `tests/` (7 arquivos)
 - `docs/evidence/V0.1/README.md`, `STATUS_WORK.md`, `AI_SESSION_LOG.md`, `CHANGELOG.md`, `milestones/V0.1.md`, `CURRENT_TASK.md`
 
 ## Testes executados
 
-- Linux Ubuntu 24.04 — GCC 13.3.0 (`-DNEXUS_WARNINGS_AS_ERRORS=ON`): `cmake --build build` e `ctest --test-dir build --output-on-failure` + `./build/nexus_core_tests` → **12/12 passaram, 0 warnings**.
-- Linux Ubuntu 24.04 — Clang 18.1.3 (`-DNEXUS_WARNINGS_AS_ERRORS=ON`): `cmake --build build_clang` e `./build_clang/nexus_core_tests` → **12/12 passaram, 0 warnings**.
-- Windows MSVC (`nexus_v01_capture.exe`): **não executado** (ambiente atual é Linux sem Windows SDK/GPU Windows).
+- **Linux Ubuntu 24.04 (GCC 13.3.0 & Clang 18.1.3, `-DNEXUS_WARNINGS_AS_ERRORS=ON`):** `ctest` / `nexus_core_tests` → **12/12 passaram, 0 warnings**.
+- **GitHub Actions `windows-latest` (Run `51247517267`, MSVC 14.52, SDK 10.0.26100.0, `/W4 /WX`):** build de `nexus_core_common`, `nexus_core_win32`, `nexus_v01_capture.exe` e `ctest` → **passou com 0 warnings**.
+- **Execução interativa WGC + DXGI em hardware Windows real:** **não executada** (pendente máquina Windows com desktop/GPU).
 
 ## Bloqueios
 
-- Ambiente remoto atual é Linux; compilação MSVC/WinRT/D3D11 e validação em hardware Windows real dependem de máquina Windows ou runner Windows CI.
+- Runner CI e VM atual não possuem sessão interativa de GPU/desktop Windows para testes manuais de captura de janela.
 
 ## Próximo passo exato
 
-1. Compilar o projeto em Windows 10/11 x64 com MSVC (`cmake -S . -B build-win -A x64 && cmake --build build-win --config Release`).
-2. Executar `ctest` e validar o protótipo `nexus_v01_capture.exe` seguindo o checklist em `docs/evidence/V0.1/README.md`.
-3. Registrar resultados, hardware/driver e eventuais correções em `docs/evidence/V0.1/` e concluir o aceite da V0.1.
+1. Clonar/atualizar o repositório em uma máquina Windows 10/11 x64 e compilar em Release (`cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release` ou gerador Visual Studio).
+2. Executar `nexus_v01_capture.exe` seguindo o checklist de `docs/evidence/V0.1/README.md`.
+3. Registrar hardware/driver/Windows e resultados em `docs/evidence/V0.1/` e fechar o aceite da V0.1.
 
 ## Aprovação necessária
 
-- Nenhuma alteração de decisão arquitetural foi feita. Apenas validar em Windows real antes de encerrar a V0.1 ou autorizar push para o remoto se desejado.
+- Nenhuma pendente para continuar os testes manuais da V0.1.

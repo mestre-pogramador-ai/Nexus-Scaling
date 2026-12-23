@@ -1,7 +1,7 @@
 # STATUS_WORK — Estado oficial do projeto
 
 **Projeto:** NEXUS SCALING  
-**Estado:** V0.1 em andamento — base CMake/C++20 e protótipo WGC+D3D11 implementados; testes unitários portáveis passando no Linux; compilação MSVC e testes em hardware Windows pendentes.  
+**Estado:** V0.1 em andamento — código C++20/WGC/D3D11/DXGI compilando sem warnings em Linux (GCC/Clang) e Windows (MSVC `/W4 /WX` via CI), com 12/12 testes unitários aprovados; validação em hardware/desktop Windows real pendente.  
 **Versão atual:** 0.1.0-dev (em desenvolvimento).  
 **Última atualização:** 2026-12-23
 
@@ -34,10 +34,10 @@ Aplicativo Windows de upscaling externo por captura de janelas. A prioridade é 
 | Arquitetura de alto nível | Definida |
 | Tecnologias principais | Definidas |
 | Protocolo de continuidade entre IAs | Definido |
-| Estrutura de repositório e CMake | Implementado (`CMakeLists.txt`, `core/`, `apps/`, `tests/`) |
-| Core portável (CLI, logger, métricas, políticas) | Implementado e testado (12/12 testes unitários em GCC e Clang) |
-| Implementação Windows V0.1 (D3D11/WGC/DXGI/HLSL) | Implementada (inspeção de código; compilação MSVC pendente) |
-| Testes em hardware Windows | Não executados (ambiente atual é Linux) |
+| Estrutura de repositório e CI | Implementado (`CMakeLists.txt`, `.github/workflows/ci.yml`) |
+| Core portável (CLI, logger, métricas, políticas) | Implementado e testado (12/12 testes em GCC, Clang e MSVC) |
+| Compilação Windows V0.1 (D3D11/WGC/DXGI/HLSL) | Compila com 0 warnings em MSVC `/W4 /WX` (CI `windows-latest`) |
+| Testes manuais WGC/DXGI em hardware Windows | Não executados (requer máquina Windows real com GPU/desktop) |
 | Benchmark | Não iniciado |
 | Instalador | Fora do estágio atual |
 
@@ -52,7 +52,7 @@ Aplicativo Windows de upscaling externo por captura de janelas. A prioridade é 
 
 ## 5. Próximo passo recomendado
 
-Compilar `nexus_v01_capture.exe` em máquina Windows 10/11 x64 com MSVC + Windows SDK e executar o checklist de aceite da V0.1 em `docs/evidence/V0.1/README.md`:
+Executar `nexus_v01_capture.exe` em máquina Windows 10/11 x64 real com GPU/monitor seguindo o checklist de aceite da V0.1 em `docs/evidence/V0.1/README.md`:
 1. validar `--list`, seleção por `--title`/`--hwnd` e `--picker`;
 2. validar captura WGC e apresentação DXGI Flip Model sem loop de auto-captura;
 3. validar resize da janela alvo e da janela de saída;

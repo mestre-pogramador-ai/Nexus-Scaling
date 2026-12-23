@@ -1,55 +1,42 @@
 # Evidências V0.1 — Fundação gráfica
 
-## 1. Ambiente desta entrega (VM Linux)
+## 1. Ambiente Linux (VM local)
 
 - **SO:** Ubuntu 24.04 (Linux x86_64)
-- **Compiladores testados:**
-  - GCC `13.3.0` (`g++`)
-  - Clang `18.1.3` (`clang++`)
-- **Build system:** CMake `3.28.3` + Ninja
-- **Limitação explícita do ambiente:** Nesta VM Linux não há Windows SDK, Direct3D 11, DXGI, C++/WinRT nem GPU/sessão gráfica Windows. Portanto, os alvos nativos Windows (`nexus_core_win32`, `nexus_v01_capture`) foram implementados e revisados por inspeção de código, **mas ainda não foram compilados com MSVC nem executados em hardware Windows real**.
+- **Compiladores testados:** GCC `13.3.0`, Clang `18.1.3`
+- **Build system:** CMake `3.28.3` + Ninja (`-DNEXUS_WARNINGS_AS_ERRORS=ON`)
 
-## 2. Testes automatizados executados (Core portável)
-
-### Comando 1 — GCC 13.3.0 (`-Wall -Wextra -Wpedantic -Werror`)
+### Comandos e resultados (Linux)
 ```bash
 cmake -S . -B build -G Ninja -DNEXUS_WARNINGS_AS_ERRORS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/nexus_core_tests
 ```
-**Resultado:** 0 warnings, 12/12 testes passaram (`100% tests passed, 0 tests failed out of 1` no `ctest`).
+**Resultado:** 0 warnings (GCC e Clang), 12/12 testes passaram:
+- `CliDefaults`, `CliParsesValidFlagsAndHexHwnd`, `CliRejectsConflictingTargetFlags`, `CliRejectsInvalidDimensionsAndUnknownFlags`
+- `FrameDimensionsValidation`, `PoolRecreatePolicy`, `AspectFitViewportLetterboxAndPillarbox`
+- `SelfWindowExclusionPreventsCaptureLoop`, `WindowEligibilityFiltersIneligibleWindows`, `TitleMatchPrefersExactThenPrefixThenSubstringAndSkipsSelf`
+- `PipelineMetricsCountsAndFpsWindow`, `LoggerFiltersByLevelAndInvokesSink`
 
-### Comando 2 — Clang 18.1.3 (`-Wall -Wextra -Wpedantic -Werror`)
-```bash
-cmake -S . -B build_clang -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DNEXUS_WARNINGS_AS_ERRORS=ON
-cmake --build build_clang
-./build_clang/nexus_core_tests
-```
-**Resultado:** 0 warnings, 12/12 testes passaram:
-- `CliDefaults`
-- `CliParsesValidFlagsAndHexHwnd`
-- `CliRejectsConflictingTargetFlags`
-- `CliRejectsInvalidDimensionsAndUnknownFlags`
-- `FrameDimensionsValidation`
-- `PoolRecreatePolicy`
-- `AspectFitViewportLetterboxAndPillarbox`
-- `SelfWindowExclusionPreventsCaptureLoop`
-- `WindowEligibilityFiltersIneligibleWindows`
-- `TitleMatchPrefersExactThenPrefixThenSubstringAndSkipsSelf`
-- `PipelineMetricsCountsAndFpsWindow`
-- `LoggerFiltersByLevelAndInvokesSink`
+## 2. Ambiente Windows MSVC (GitHub Actions `windows-latest`)
 
-## 3. Testes pendentes (obrigatórios em máquina Windows 10/11 x64)
+- **Run:** `#51247517267` (workflow `.github/workflows/ci.yml`)
+- **Runner:** `windows-latest`
+- **Compilador / SDK:** MSVC `14.52.37025` (Visual Studio 18.13.0 x64) + Windows SDK `10.0.26100.0`
+- **Comandos executados:**
+  ```powershell
+  cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DNEXUS_WARNINGS_AS_ERRORS=ON
+  cmake --build build-win
+  ctest --test-dir build-win --output-on-failure
+  ```
+- **Resultado:**
+  - `nexus_core_common.lib`, `nexus_core_win32.lib`, `nexus_v01_capture.exe` e `nexus_core_tests.exe` compilados com `/W4 /permissive- /Zc:__cplusplus /utf-8 /WX` (**0 erros e 0 warnings**).
+  - `ctest` (`nexus_core_tests`) passou 100% no Windows.
+- **Limitação explícita:** O runner CI não possui sessão interativa de GPU/desktop para executar testes manuais de captura WGC e apresentação DXGI Flip Model em janela real.
 
-### Build MSVC (Windows)
-```powershell
-cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64 -DNEXUS_WARNINGS_AS_ERRORS=ON
-cmake --build build-win --config Release
-ctest --test-dir build-win -C Release --output-on-failure
-```
+## 3. Checklist manual pendente (máquina Windows 10/11 com GPU real)
 
-### Checklist manual de aceite V0.1 em Windows real
 - [ ] Listar janelas elegíveis: `nexus_v01_capture.exe --list`
 - [ ] Capturar janela compatível via `--title` / `--hwnd` e via `--picker`
 - [ ] Confirmar apresentação contínua na janela de saída DXGI Flip Model
