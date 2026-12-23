@@ -2,6 +2,12 @@
 
 Alterações relevantes do projeto, em ordem cronológica inversa.
 
+## [0.1.0-dev] — 2026-12-23
+- Adicionada estrutura inicial CMake + C++20 (`CMakeLists.txt`, `.gitignore`, `core/`, `apps/`, `tests/`).
+- Implementado módulo portável `nexus_core_common` (`Result<T>`, `Logger`, `CliOptions`, `PipelineMetrics`, `frame_policy`, `window_filter`) com 12 testes unitários passando em GCC e Clang.
+- Implementados módulos nativos Windows da V0.1 (`D3D11Device`, `BlitRenderer` + `passthrough.hlsl`, `win32_window_enumerator`, `WgcCaptureSession`, `DxgiOutputWindow`, `v01_pipeline`, `nexus_v01_capture`) — pendentes de compilação MSVC e teste em hardware Windows real.
+- Adicionado roteiro de evidências em `docs/evidence/V0.1/README.md`.
+
 ## [Planejamento] — 2026-12-23
 - Definido NEXUS SCALING como aplicativo Windows de upscaling externo por captura de janelas.
 - Definidos React, TypeScript, Electron, C++20, WGC, Direct3D 11, HLSL e DXGI.

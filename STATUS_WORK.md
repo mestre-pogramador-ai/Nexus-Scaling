@@ -1,8 +1,8 @@
 # STATUS_WORK — Estado oficial do projeto
 
 **Projeto:** NEXUS SCALING  
-**Estado:** Planejamento técnico documentado; implementação ainda não iniciada neste pacote.  
-**Versão atual:** Pré-desenvolvimento / definição técnica.  
+**Estado:** V0.1 em andamento — base CMake/C++20 e protótipo WGC+D3D11 implementados; testes unitários portáveis passando no Linux; compilação MSVC e testes em hardware Windows pendentes.  
+**Versão atual:** 0.1.0-dev (em desenvolvimento).  
 **Última atualização:** 2026-12-23
 
 ## 1. Resumo
@@ -34,9 +34,10 @@ Aplicativo Windows de upscaling externo por captura de janelas. A prioridade é 
 | Arquitetura de alto nível | Definida |
 | Tecnologias principais | Definidas |
 | Protocolo de continuidade entre IAs | Definido |
-| Estrutura de repositório | Proposta |
-| Implementação V0.1 | Não iniciada |
-| Testes em hardware | Não iniciados |
+| Estrutura de repositório e CMake | Implementado (`CMakeLists.txt`, `core/`, `apps/`, `tests/`) |
+| Core portável (CLI, logger, métricas, políticas) | Implementado e testado (12/12 testes unitários em GCC e Clang) |
+| Implementação Windows V0.1 (D3D11/WGC/DXGI/HLSL) | Implementada (inspeção de código; compilação MSVC pendente) |
+| Testes em hardware Windows | Não executados (ambiente atual é Linux) |
 | Benchmark | Não iniciado |
 | Instalador | Fora do estágio atual |
 
@@ -51,14 +52,12 @@ Aplicativo Windows de upscaling externo por captura de janelas. A prioridade é 
 
 ## 5. Próximo passo recomendado
 
-Preparar e aprovar a especificação detalhada da V0.1, incluindo:
-1. protótipo mínimo de captura WGC;
-2. criação do dispositivo D3D11;
-3. obtenção e validação de frames;
-4. apresentação em janela de saída;
-5. exclusão da janela de saída da captura;
-6. tratamento de resize, encerramento e falha de dispositivo;
-7. testes automatizados e checklist manual.
+Compilar `nexus_v01_capture.exe` em máquina Windows 10/11 x64 com MSVC + Windows SDK e executar o checklist de aceite da V0.1 em `docs/evidence/V0.1/README.md`:
+1. validar `--list`, seleção por `--title`/`--hwnd` e `--picker`;
+2. validar captura WGC e apresentação DXGI Flip Model sem loop de auto-captura;
+3. validar resize da janela alvo e da janela de saída;
+4. validar minimização, fechamento do alvo e encerramento limpo;
+5. registrar hardware, driver, build do Windows e logs em `docs/evidence/V0.1/`.
 
 ## 6. Como atualizar este arquivo
 
