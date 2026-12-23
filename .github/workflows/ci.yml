@@ -1,0 +1,36 @@
+name: CI Build & Unit Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  linux-core-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (GCC)
+        run: cmake -S . -B build -G Ninja -DNEXUS_WARNINGS_AS_ERRORS=ON
+
+      - name: Build (GCC)
+        run: cmake --build build
+
+      - name: Run CTest (GCC)
+        run: ctest --test-dir build --output-on-failure
+
+  windows-msvc-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (MSVC x64)
+        run: cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64 -DNEXUS_WARNINGS_AS_ERRORS=ON
+
+      - name: Build (MSVC x64 Release)
+        run: cmake --build build-win --config Release
+
+      - name: Run CTest (MSVC x64)
+        run: ctest --test-dir build-win -C Release --output-on-failure

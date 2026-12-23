@@ -5,6 +5,7 @@
 
 #include <d3d11.h>
 #include <dxgi1_5.h>
+#include <unknwn.h>
 #include <wrl/client.h>
 
 #include <winrt/Windows.Graphics.DirectX.Direct3D11.h>

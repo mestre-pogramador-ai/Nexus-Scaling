@@ -3,6 +3,7 @@
 
 #include <d3dcompiler.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <vector>
