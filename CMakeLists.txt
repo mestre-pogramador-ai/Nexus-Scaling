@@ -70,7 +70,6 @@ if(WIN32)
       WIN32_LEAN_AND_MEAN
       UNICODE
       _UNICODE
-      NEXUS_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/core/graphics/shaders"
   )
 
   target_link_libraries(nexus_core_win32

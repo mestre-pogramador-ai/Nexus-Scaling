@@ -56,3 +56,24 @@ Use uma seção por sessão. O histórico é cronológico e não deve ser apagad
 - **Estado ao encerrar:**
 - **Próxima ação exata:**
 - **Commit, se houver:**
+
+### Sessão — 2026-12-26 — Codex
+
+- **Objetivo:** preparar executável e distribuição Windows V0.1 para teste.
+- **Estado encontrado:** pasta sem `.git`; comparação dos 57 arquivos rastreados com a referência oficial `709967c` sem diferenças.
+- **Alterações:** `.gitignore` para build Windows, `CMakeLists.txt` e `core/graphics/src/blit_renderer.cpp` para remover caminho absoluto de shader, guias e relatório em `docs/evidence/V0.1/`, atualização de `CURRENT_TASK.md`, `STATUS_WORK.md`, `CHANGELOG.md` e deste registro.
+- **Testes:** Release x64 MSVC `/W4 /WX`, CTest 1/1, unitários 12/12. CLI e captura controlada por título e HWND com resize, minimização e restauração; distribuição final executada fora do diretório de trabalho do projeto. Detalhes no relatório de compilação.
+- **Problemas:** executável inicial aberto por outro processo impediu relink (`LNK1104`). Build final concluído em diretório separado. Picker não validado e processo de teste encerrado após timeout.
+- **Limitações:** imagem e anti-loop não inspecionados visualmente. Sem commit ou push. Build e distribuição locais.
+- **Estado:** V0.1 em andamento.
+- **Próxima ação exata:** seguir `docs/evidence/V0.1/TESTE_EXECUTAVEL_WINDOWS.md` e registrar o aceite visual.
+
+### Sessão — 2026-12-26 — Codex — Validação V0.1.1
+
+- **Objetivo:** preparar validação visual e diagnóstico do Picker antes de alterações de código.
+- **Inspeção:** fluxo WGC/WinRT, apresentação, shader, proporção e implementação local de get() do SDK.
+- **Alterações:** guia de teste, registro de resultados, CURRENT_TASK.md, STATUS_WORK.md e este registro.
+- **Resultado:** procedimento e checklist preparados. Timeout anterior inconclusivo. Riscos de cancelamento e duração do evento documentados.
+- **Testes:** nenhum novo teste visual ou build executado. Evidências anteriores preservadas.
+- **Limitações:** pasta sem metadados Git; status local não verificável. Sem alteração de código, commit ou push.
+- **Próxima ação:** executar o checklist manual e registrar evidências. Aguardar autorização antes de alterar código.

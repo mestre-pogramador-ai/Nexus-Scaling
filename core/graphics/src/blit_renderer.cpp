@@ -22,12 +22,6 @@ std::filesystem::path ResolveShaderPath() {
       return candidate;
     }
   }
-#ifdef NEXUS_SHADER_DIR
-  const auto fallback = std::filesystem::path(NEXUS_SHADER_DIR) / "passthrough.hlsl";
-  if (std::filesystem::exists(fallback)) {
-    return fallback;
-  }
-#endif
   return std::filesystem::path("shaders") / "passthrough.hlsl";
 }
 

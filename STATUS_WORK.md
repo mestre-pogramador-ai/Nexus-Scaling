@@ -1,64 +1,48 @@
 # STATUS_WORK — Estado oficial do projeto
 
 **Projeto:** NEXUS SCALING  
-**Estado:** V0.1 em andamento — código C++20/WGC/D3D11/DXGI compilando sem warnings em Linux (GCC/Clang) e Windows (MSVC `/W4 /WX` via CI), com 12/12 testes unitários aprovados; validação em hardware/desktop Windows real pendente.  
-**Versão atual:** 0.1.0-dev (em desenvolvimento).  
-**Última atualização:** 2026-12-23
+**Estado:** V0.1 em andamento. Build Windows x64 Release e testes controlados concluídos. Aceite visual pendente.
+**Versão:** 0.1.0-dev
+**Última atualização:** 2026-12-26
 
-## 1. Resumo
+## Estado confirmado nesta sessão
 
-Aplicativo Windows de upscaling externo por captura de janelas. A prioridade é desempenho e baixa latência. A interface será feita com React/TypeScript/Electron e o processamento gráfico ficará em um motor C++20 independente.
+- Código C++20 com captura WGC, D3D11 e apresentação DXGI Flip Model.
+- Windows 10 Pro x64 build 19045, Intel Core i5-3570S, Radeon RX 550,
+  driver 31.0.21925.1001.
+- Release x64 compilado com MSVC 19.51, SDK 10.0.26100 e `/W4 /WX`.
+- CTest 1/1 e testes unitários 12/12 aprovados.
+- Testes controlados por título e HWND registraram quadros recebidos e apresentados,
+  resize do pool e encerramento limpo. Resize da saída registrado.
+- Distribuição local em `dist/windows-v0.1/` e `dist/windows-v0.1.zip`.
+  Inclui executável, shader e documentação. Sem instalador.
 
-## 2. Decisões aprovadas
+## Limitações
 
-- Windows 10 e Windows 11, x64.
-- Captura de janela; suportar jogos em janela e janela sem bordas quando a API permitir.
-- Não priorizar modo exclusivo de tela cheia.
-- WGC como tecnologia principal de captura.
-- C++20 e C++/WinRT para integração nativa.
-- Direct3D 11 como primeiro backend.
-- HLSL para shaders.
-- DXGI Flip Model para apresentação.
-- React + TypeScript + Electron para interface.
-- Named Pipes para comunicação local versionada entre processos.
-- JSON para configurações locais.
-- Compatibilidade NVIDIA, AMD e Intel por etapas.
-- Upscaling espacial primeiro; Frame Generation fora do escopo inicial.
-- Não injetar código no processo dos jogos.
+- Inspeção visual da imagem, proporção e ausência de recursão pendente.
+- Picker permaneceu ativo no teste e precisou de término forçado. Seleção e cancelamento pendentes.
+- Outras GPUs, drivers, aplicativos e Windows 11 não foram validados nesta sessão.
+- A pasta recebida não contém `.git`. Os 57 arquivos rastreados foram comparados com
+  `709967c` antes das alterações e correspondiam à referência oficial.
+- Sem commit ou push. Artefatos de build e distribuição são locais.
 
-## 3. Situação por área
+## Evidências e próximo passo
 
-| Área | Estado |
-|---|---|
-| Conceito e escopo | Definido |
-| Arquitetura de alto nível | Definida |
-| Tecnologias principais | Definidas |
-| Protocolo de continuidade entre IAs | Definido |
-| Estrutura de repositório e CI | Implementado (`CMakeLists.txt`, `.github/workflows/ci.yml`) |
-| Core portável (CLI, logger, métricas, políticas) | Implementado e testado (12/12 testes em GCC, Clang e MSVC) |
-| Compilação Windows V0.1 (D3D11/WGC/DXGI/HLSL) | Compila com 0 warnings em MSVC `/W4 /WX` (CI `windows-latest`) |
-| Testes manuais WGC/DXGI em hardware Windows | Não executados (requer máquina Windows real com GPU/desktop) |
-| Benchmark | Não iniciado |
-| Instalador | Fora do estágio atual |
+Consulte `docs/evidence/V0.1/RELATORIO_COMPILACAO_WINDOWS.md` para comandos,
+resultados e limitações. Siga `docs/evidence/V0.1/TESTE_EXECUTAVEL_WINDOWS.md`
+para concluir o checklist visual e registrar os resultados.
 
-## 4. Restrições importantes
+## Direção aprovada
 
-- Não afirmar que captura WGC funciona em todas as janelas; validar por aplicativo e ambiente.
-- Janela minimizada, protegida, conteúdo DRM, janelas elevadas ou incompatíveis podem não fornecer quadros utilizáveis.
-- Upscaling de captura não garante aumento de FPS por si só. O jogo precisa renderizar em resolução menor para reduzir o custo de renderização.
-- Algoritmos temporais que exigem motion vectors e histórico interno do jogo não fazem parte do escopo inicial.
-- Windows 10 22H2 é a meta mínima prática de distribuição, mas a compatibilidade deve ser validada em máquina real. Windows 11 é a plataforma principal de validação.
-- A licença e os termos de cada SDK/biblioteca devem ser verificados antes da integração.
+Windows 10/11 x64, C++20, WGC, D3D11, HLSL, DXGI Flip Model.
+A interface React/TypeScript/Electron e o IPC versionado permanecem planejados.
+Scaling avançado e Frame Generation estão fora da V0.1. Não há integração por
+injeção no processo do jogo.
 
-## 5. Próximo passo recomendado
+## Validação visual V0.1.1
 
-Executar `nexus_v01_capture.exe` em máquina Windows 10/11 x64 real com GPU/monitor seguindo o checklist de aceite da V0.1 em `docs/evidence/V0.1/README.md`:
-1. validar `--list`, seleção por `--title`/`--hwnd` e `--picker`;
-2. validar captura WGC e apresentação DXGI Flip Model sem loop de auto-captura;
-3. validar resize da janela alvo e da janela de saída;
-4. validar minimização, fechamento do alvo e encerramento limpo;
-5. registrar hardware, driver, build do Windows e logs em `docs/evidence/V0.1/`.
-
-## 6. Como atualizar este arquivo
-
-Atualize apenas com fatos confirmados no repositório. Inclua data, milestone, estado, testes e pendências. Não copie planos futuros para a seção de concluídos.
+Procedimento e registro em `docs/evidence/V0.1/TESTE_EXECUTAVEL_WINDOWS.md` e
+`docs/evidence/V0.1/RESULTADOS_VALIDACAO_VISUAL.md`. A inspeção identificou
+riscos no ciclo de vida do Picker. O timeout anterior não confirma a causa.
+Aceite visual e teste interativo do Picker permanecem pendentes. Nenhum código
+foi alterado nesta etapa. Resultados anteriores de compilação preservados.

@@ -1,5 +1,9 @@
 # Evidências V0.1 — Fundação gráfica
 
+Para a compilação local Windows de 2026-12-26, consulte
+[`RELATORIO_COMPILACAO_WINDOWS.md`](RELATORIO_COMPILACAO_WINDOWS.md) e
+[`TESTE_EXECUTAVEL_WINDOWS.md`](TESTE_EXECUTAVEL_WINDOWS.md).
+
 ## 1. Ambiente Linux (VM local)
 
 - **SO:** Ubuntu 24.04 (Linux x86_64)
